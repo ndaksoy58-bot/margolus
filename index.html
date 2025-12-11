@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Margolus Tabanlı Tersinir Şifreleme</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #f0f4ff, #e5e7eb);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-container {
+      background: white;
+      margin: 32px 16px;
+      padding: 24px 24px 32px;
+      max-width: 900px;
+      width: 100%;
+      border-radius: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      text-align: center;
+      letter-spacing: 0.02em;
+      color: #111827;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px #4f46e5;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+    }
+
+    .col {
+      flex: 1 1 180px;
+    }
+
+    select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px #4f46e5;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.4);
+    }
+
+    button.secondary {
+      background: #f3f4f6;
+      color: #111827;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .output-section {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed #e5e7eb;
+    }
+
+    .small-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .output-box {
+      background: #0f172a;
+      color: #e5e7eb;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.9rem;
+      min-height: 40px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .info-box {
+      margin-top: 10px;
+      background: #eff6ff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #1d4ed8;
+    }
+
+    .error-box {
+      margin-top: 10px;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #b91c1c;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      margin-left: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .app-container {
+        margin: 16px 10px;
+        padding: 18px 16px 24px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <h1>Margolus Tabanlı Tersinir Şifreleme</h1>
+    <div class="subtitle">
+      Base64 alfabesi + 2×2 Margolus blokları ile bit düzeyinde şifreleme / deşifreleme.
+    </div>
+
+    <label for="inputText">Metin (yalnızca Base64 alfabesi: A–Z, a–z, 0–9, +, /)</label>
+    <textarea id="inputText" placeholder="Örnek: KAPIYIAC, MATEMATIK/ veya GEOMETRI"></textarea>
+
+    <div class="row">
+      <div class="col">
+        <label for="orientation">
+          Dizilim Yönü
+          <span class="tag">Anahtar</span>
+        </label>
+        <select id="orientation">
+          <option value="vertical">Dikey (her karakter bir satır)</option>
+          <option value="horizontal">Yatay (her karakter bir sütun)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="rotation">
+          Margolus Dönüş Yönü / Açısı
+          <span class="tag">Anahtar</span>
+        </label>
+        <select id="rotation">
+          <option value="cw90">Saat yönünde 90°</option>
+          <option value="ccw90">Saat yönünün tersinde 90°</option>
+          <option value="cw180">Saat yönünde 180°</option>
+          <option value="ccw180">Saat yönünün tersinde 180°</option>
+          <option value="cw270">Saat yönünde 270°</option>
+          <option value="ccw270">Saat yönünün tersinde 270°</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" id="encryptBtn">
+        🔐 Şifrele
+      </button>
+      <button class="secondary" id="decryptBtn">
+        🔓 Deşifre Et
+      </button>
+    </div>
+
+    <div id="error" class="error-box" style="display:none;"></div>
+
+    <div class="output-section">
+      <div class="small-label">Çıktı (şifreli / çözümlenmiş metin)</div>
+      <div id="outputText" class="output-box"></div>
+
+      <div id="paddingInfo" class="info-box" style="display:none;"></div>
+      <div id="trimInfo" class="info-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Base64 alfabesi (RFC 4648 ile uyumlu)
+    const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    function charToIndex(ch) {
+      return BASE64_ALPHABET.indexOf(ch);
+    }
+
+    function indexToChar(idx) {
+      if (idx < 0 || idx > 63) {
+        throw new Error("Geçersiz Base64 indeks: " + idx);
+      }
+      return BASE64_ALPHABET[idx];
+    }
+
+    // Metni bit matrisi (0/1) haline dönüştür
+    // orientation: "vertical" veya "horizontal"
+    // padForEncryption: true ise tek sayıda karakter varsa sonuna "/" ekler
+    function textToBitsMatrix(text, orientation, padForEncryption) {
+      let workingText = text.trim();
+      let paddingAdded = false;
+
+      if (padForEncryption && workingText.length % 2 === 1) {
+        workingText += "/";
+        paddingAdded = true;
+      }
+
+      if (workingText.length === 0) {
+        throw new Error("Metin boş olamaz.");
+      }
+
+      // Tüm karakterlerin Base64 alfabesinde olduğundan emin ol
+      for (let i = 0; i < workingText.length; i++) {
+        if (charToIndex(workingText[i]) === -1) {
+          throw new Error(
+            "Geçersiz karakter: '" +
+            workingText[i] +
+            "'. Yalnızca Base64 alfabesindeki karakterleri kullanın (A–Z, a–z, 0–9, +, /)."
+          );
+        }
+      }
+
+      const nChars = workingText.length;
+
+      let rows, cols;
+      let matrix = [];
+
+      if (orientation === "vertical") {
+        rows = nChars;
+        cols = 6;
+        // nChars çift olmalı
+        if (rows % 2 !== 0) {
+          throw new Error("Dikey dizilimde karakter sayısı çift olmalıdır. (Şifrelemede otomatik '/' eklenir.)");
+        }
+
+        for (let r = 0; r < rows; r++) {
+          const ch = workingText[r];
+          const idx = charToIndex(ch);
+          const bits = idx.toString(2).padStart(6, "0");
+          const row = [];
+          for (let c = 0; c < 6; c++) {
+            row.push(bits[c] === "1" ? 1 : 0);
+          }
+          matrix.push(row);
+        }
+      } else if (orientation === "horizontal") {
+        rows = 6;
+        cols = nChars;
+        if (cols % 2 !== 0) {
+          throw new Error("Yatay dizilimde karakter sayısı çift olmalıdır. (Şifrelemede otomatik '/' eklenir.)");
+        }
+
+        // 6 satır, nChars sütun
+        for (let r = 0; r < rows; r++) {
+          matrix.push(new Array(cols).fill(0));
+        }
+
+        for (let c = 0; c < cols; c++) {
+          const ch = workingText[c];
+          const idx = charToIndex(ch);
+          const bits = idx.toString(2).padStart(6, "0");
+          for (let r = 0; r < 6; r++) {
+            matrix[r][c] = bits[r] === "1" ? 1 : 0;
+          }
+        }
+      } else {
+        throw new Error("Geçersiz dizilim seçeneği.");
+      }
+
+      // 2x2 Margolus için hem satır hem sütun sayısı çift olmalı
+      if (matrix.length % 2 !== 0 || matrix[0].length % 2 !== 0) {
+        throw new Error("Matris boyutları 2x2 bloklara bölünebilir olmalıdır.");
+      }
+
+      return { matrix, text: workingText, paddingAdded };
+    }
+
+    // 2x2 bloklara Margolus dönüşümü uygula
+    // direction: "cw90", "cw180", "cw270", "ccw90", "ccw180", "ccw270"
+    function applyMargolus(matrix, direction) {
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+
+      const result = matrix.map(row => row.slice());
+
+      for (let r = 0; r < rows; r += 2) {
+        for (let c = 0; c < cols; c += 2) {
+
+          const a = matrix[r][c];
+          const b = matrix[r][c + 1];
+          const c1 = matrix[r + 1][c];
+          const d = matrix[r + 1][c + 1];
+
+          if (direction === "cw90") {
+            // Saat yönünde 90°
+            // [a b] -> [c1 a]
+            // [c1 d]    [d  b]
+            result[r][c] = c1;
+            result[r][c + 1] = a;
+            result[r + 1][c] = d;
+            result[r + 1][c + 1] = b;
+
+          } else if (direction === "ccw90") {
+            // Saat yönünün tersi 90°
+            // [a b] -> [b  d]
+            // [c1 d]    [a  c1]
+            result[r][c] = b;
+            result[r][c + 1] = d;
+            result[r + 1][c] = a;
+            result[r + 1][c + 1] = c1;
+
+          } else if (direction === "cw180" || direction === "ccw180") {
+            // 180° dönüş CW ve CCW aynı
+            // [a b] -> [d  c1]
+            // [c1 d]    [b  a]
+            result[r][c] = d;
+            result[r][c + 1] = c1;
+            result[r + 1][c] = b;
+            result[r + 1][c + 1] = a;
+
+          } else if (direction === "cw270") {
+            // Saat yönünde 270° = CCW 90°
+            // [a b] -> [b  d]
+            // [c1 d]    [a  c1]
+            result[r][c] = b;
+            result[r][c + 1] = d;
+            result[r + 1][c] = a;
+            result[r + 1][c + 1] = c1;
+
+          } else if (direction === "ccw270") {
+            // Saat yönünün tersinde 270° = CW 90°
+            // [a b] -> [c1 a]
+            // [c1 d]    [d  b]
+            result[r][c] = c1;
+            result[r][c + 1] = a;
+            result[r + 1][c] = d;
+            result[r + 1][c + 1] = b;
+
+          } else {
+            throw new Error("Geçersiz dönüş yönü / açısı.");
+          }
+        }
+      }
+
+      return result;
+    }
+
+    // Dönüşün tersini bul
+    function inverseDirection(direction) {
+      switch (direction) {
+        case "cw90":  return "ccw90";
+        case "ccw90": return "cw90";
+        case "cw180": return "cw180";   // 180° kendi tersidir
+        case "ccw180": return "ccw180"; // 180° kendi tersidir
+        case "cw270": return "ccw270";
+        case "ccw270": return "cw270";
+        default:
+          throw new Error("Geçersiz dönüş yönü: " + direction);
+      }
+    }
+
+    // Bit matrisini tekrar metne çevir
+    function bitsMatrixToText(matrix, orientation) {
+      let text = "";
+
+      if (orientation === "vertical") {
+        const rows = matrix.length;
+        const cols = matrix[0].length; // 6 olmalı
+        for (let r = 0; r < rows; r++) {
+          let bits = "";
+          for (let c = 0; c < cols; c++) {
+            bits += matrix[r][c] ? "1" : "0";
+          }
+          const idx = parseInt(bits, 2);
+          text += indexToChar(idx);
+        }
+      } else if (orientation === "horizontal") {
+        const rows = matrix.length; // 6 olmalı
+        const cols = matrix[0].length;
+        for (let c = 0; c < cols; c++) {
+          let bits = "";
+          for (let r = 0; r < rows; r++) {
+            bits += matrix[r][c] ? "1" : "0";
+          }
+          const idx = parseInt(bits, 2);
+          text += indexToChar(idx);
+        }
+      } else {
+        throw new Error("Geçersiz dizilim seçeneği.");
+      }
+
+      return text;
+    }
+
+    // UI bağlantıları
+    const inputTextEl = document.getElementById("inputText");
+    const orientationEl = document.getElementById("orientation");
+    const rotationEl = document.getElementById("rotation");
+    const encryptBtn = document.getElementById("encryptBtn");
+    const decryptBtn = document.getElementById("decryptBtn");
+    const outputTextEl = document.getElementById("outputText");
+    const errorEl = document.getElementById("error");
+    const paddingInfoEl = document.getElementById("paddingInfo");
+    const trimInfoEl = document.getElementById("trimInfo");
+
+    function clearMessages() {
+      errorEl.style.display = "none";
+      paddingInfoEl.style.display = "none";
+      trimInfoEl.style.display = "none";
+      errorEl.textContent = "";
+      paddingInfoEl.textContent = "";
+      trimInfoEl.textContent = "";
+    }
+
+    encryptBtn.addEventListener("click", () => {
+      clearMessages();
+      try {
+        const text = inputTextEl.value;
+        const orientation = orientationEl.value;
+        const rotation = rotationEl.value;
+
+        const { matrix, text: paddedText, paddingAdded } =
+          textToBitsMatrix(text, orientation, true);
+
+        const transformed = applyMargolus(matrix, rotation);
+        const cipher = bitsMatrixToText(transformed, orientation);
+
+        outputTextEl.textContent = cipher;
+
+        if (paddingAdded) {
+          paddingInfoEl.style.display = "block";
+          paddingInfoEl.textContent =
+            "Bilgi: Tek sayıda karakter olduğu için metnin sonuna otomatik olarak '/' eklendi. Şifreleme iç metni: \"" +
+            paddedText +
+            "\"";
+        }
+      } catch (err) {
+        errorEl.style.display = "block";
+        errorEl.textContent = "Hata: " + err.message;
+        outputTextEl.textContent = "";
+      }
+    });
+
+    decryptBtn.addEventListener("click", () => {
+      clearMessages();
+      try {
+        const cipherText = inputTextEl.value;
+        const orientation = orientationEl.value;
+        const rotation = rotationEl.value;
+        const inverseRot = inverseDirection(rotation);
+
+        const { matrix, text: usedText } =
+          textToBitsMatrix(cipherText, orientation, false);
+
+        const transformed = applyMargolus(matrix, inverseRot);
+        let plain = bitsMatrixToText(transformed, orientation);
+
+        outputTextEl.textContent = plain;
+
+        // Sonda padding için kullanılan "/" varsa bilgilendirme yap
+        if (plain.endsWith("/")) {
+          const trimmed = plain.slice(0, -1);
+          trimInfoEl.style.display = "block";
+          trimInfoEl.textContent =
+            "Bilgi: Metnin sonunda muhtemelen padding için eklenmiş '/' var. Gerçek mesaj muhtemelen: \"" +
+            trimmed +
+            "\"";
+        }
+      } catch (err) {
+        errorEl.style.display = "block";
+        errorEl.textContent = "Hata: " + err.message;
+        outputTextEl.textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>
